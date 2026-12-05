@@ -1,0 +1,9 @@
+{
+  "project": "evaluation-lab",
+  "pip_locks": [
+    "ci/requirements.txt"
+  ],
+  "artifacts": [
+    "dist/*.whl"
+  ]
+}

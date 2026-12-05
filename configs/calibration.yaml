@@ -1,0 +1,9 @@
+schema: 1
+name: rare-events
+seed: 1402
+units: 120
+weeks: 40
+audit_weeks: 6
+shift_week: 22
+event_intercept: -4.25
+bootstrap: 200

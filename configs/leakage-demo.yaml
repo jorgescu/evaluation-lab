@@ -1,0 +1,9 @@
+schema: 1
+name: leakage-demo
+seed: 1401
+units: 120
+weeks: 40
+audit_weeks: 6
+shift_week: 22
+event_intercept: -2.30
+bootstrap: 200

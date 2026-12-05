@@ -1,0 +1,378 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Evaluation Lab v1 experiment manifest",
+  "$defs": {
+    "role": {
+      "type": "object",
+      "properties": {
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "units": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "positives": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "first_day": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "last_day": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "last_label_day": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "row_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "n",
+        "units",
+        "positives",
+        "first_day",
+        "last_day",
+        "last_label_day",
+        "row_sha256"
+      ],
+      "additionalProperties": false
+    },
+    "arm": {
+      "type": "object",
+      "properties": {
+        "roles": {
+          "type": "object",
+          "properties": {
+            "train": {
+              "$ref": "#/$defs/role"
+            },
+            "calibration": {
+              "$ref": "#/$defs/role"
+            },
+            "test": {
+              "$ref": "#/$defs/role"
+            },
+            "audit": {
+              "$ref": "#/$defs/role"
+            }
+          },
+          "required": [
+            "train",
+            "calibration",
+            "test",
+            "audit"
+          ],
+          "additionalProperties": false
+        },
+        "seen_units_test": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "seen_units_audit": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "train_after_test_start": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "roles",
+        "seen_units_test",
+        "seen_units_audit",
+        "train_after_test_start"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "type": "object",
+  "properties": {
+    "schema": {
+      "const": 1
+    },
+    "config": {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": 1
+        },
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,40}$"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "units": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "weeks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "audit_weeks": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "shift_week": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "event_intercept": {
+          "type": "number",
+          "minimum": -8,
+          "maximum": 0
+        },
+        "bootstrap": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 500
+        }
+      },
+      "required": [
+        "schema",
+        "name",
+        "seed",
+        "units",
+        "weeks",
+        "audit_weeks",
+        "shift_week",
+        "event_intercept",
+        "bootstrap"
+      ],
+      "additionalProperties": false
+    },
+    "dataset": {
+      "type": "object",
+      "properties": {
+        "rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "units": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "positives": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "missing_temperature": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "excluded_feature": {
+          "type": "string",
+          "minLength": 1
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1
+        },
+        "provenance": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "rows",
+        "units",
+        "positives",
+        "sha256",
+        "missing_temperature",
+        "features",
+        "excluded_feature",
+        "license",
+        "provenance"
+      ],
+      "additionalProperties": false
+    },
+    "design": {
+      "type": "object",
+      "properties": {
+        "bootstrap_seed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "threshold": {
+          "const": 0.2
+        },
+        "threshold_grid": {
+          "const": 101
+        },
+        "probability_bins": {
+          "const": 8
+        },
+        "fp_cost": {
+          "const": 1
+        },
+        "fn_cost": {
+          "const": 4
+        },
+        "label_horizon_days": {
+          "const": 7
+        },
+        "interval": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "bootstrap_seed",
+        "threshold",
+        "threshold_grid",
+        "probability_bins",
+        "fp_cost",
+        "fn_cost",
+        "label_horizon_days",
+        "interval"
+      ],
+      "additionalProperties": false
+    },
+    "environment": {
+      "type": "object",
+      "properties": {
+        "python": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evaluation-lab": {
+          "type": "string",
+          "minLength": 1
+        },
+        "numpy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scipy": {
+          "type": "string",
+          "minLength": 1
+        },
+        "PyYAML": {
+          "type": "string",
+          "minLength": 1
+        },
+        "threadpoolctl": {
+          "type": "string",
+          "minLength": 1
+        },
+        "joblib": {
+          "type": "string",
+          "minLength": 1
+        },
+        "scikit-learn": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "python",
+        "evaluation-lab",
+        "numpy",
+        "scipy",
+        "PyYAML",
+        "threadpoolctl",
+        "joblib",
+        "scikit-learn"
+      ],
+      "additionalProperties": false
+    },
+    "report_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "splits": {
+      "type": "object",
+      "properties": {
+        "random": {
+          "$ref": "#/$defs/arm"
+        },
+        "temporal": {
+          "$ref": "#/$defs/arm"
+        },
+        "group": {
+          "$ref": "#/$defs/arm"
+        }
+      },
+      "required": [
+        "random",
+        "temporal",
+        "group"
+      ],
+      "additionalProperties": false
+    },
+    "files": {
+      "type": "object",
+      "properties": {
+        "report.json": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "membership.json": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "predictions.json": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "dataset-card.md": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "model-card.md": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "index.html": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "report.json",
+        "membership.json",
+        "predictions.json",
+        "dataset-card.md",
+        "model-card.md",
+        "index.html"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "schema",
+    "config",
+    "dataset",
+    "design",
+    "environment",
+    "report_sha256",
+    "splits",
+    "files"
+  ],
+  "additionalProperties": false
+}

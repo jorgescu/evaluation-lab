@@ -1,0 +1,12 @@
+{
+  "project": "evaluation-lab",
+  "seed": 1401,
+  "inputs": [
+    "configs/leakage-demo.yaml",
+    "src/eval_lab/datasets/synthetic.py"
+  ],
+  "bootstrap": 2000,
+  "threshold": 0.2,
+  "warmup": 2,
+  "blocks": 30
+}
