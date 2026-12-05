@@ -3,6 +3,35 @@
 from design import PROTOCOLS, digest
 
 
+# Explanations concern only the implementation in this repository.
+MECHANISMS = {
+    "decode": (
+        "IID categorical sampler",
+        "The unconditional accepted mass for symbol i is min(pᵢ,qᵢ). The missing mass is positive only where the target exceeds the proposal. Normalizing that deficit defines the correction law. A verified block ends at the first rejection.",
+    ),
+    "attention": (
+        "Single unmasked attention head",
+        "For a dot product of positive features, summing φ(k)vᵀ once yields S. A second vector z sums φ(k). Multiplying each query into these two objects yields a normalized output without storing the N × N weights. Softmax uses a different kernel.",
+    ),
+    "place": (
+        "Discrete layout and two-pin netlist",
+        "The cost adds horizontal and vertical separation along every edge. Moving to an occupied cell swaps its blocks. Uphill steps are accepted with probability exp(−ΔL/T), so the current cost may rise while the best cost cannot.",
+    ),
+    "grok": (
+        "26 → 64 → 13 tanh network",
+        "Each of two one-hot vectors identifies a residue. Training minimizes cross-entropy on a subset of ordered pairs. Fitting each observed combination need not recover the modular rule. The held-out curve tests that distinction.",
+    ),
+    "patch": (
+        "2 → 12 → 2 tanh network",
+        "The final layer is linear in its hidden units. Replacing one activation therefore changes the true-label logit margin by the activation difference times the signed class-weight difference. Restoring all activations must recover the clean logits.",
+    ),
+    "heat": (
+        "Random tanh features with a ridge readout",
+        "Sine modes vanish at both ends of the interval. Each second derivative multiplies its mode by −π²k², giving exponential decay. Higher modes leave a small target norm. Dividing by that norm exposes error hidden by a persistence baseline.",
+    ),
+}
+
+
 def landscape(registry, runs):
     nodes = {}
     edges = set()
@@ -39,7 +68,14 @@ def landscape(registry, runs):
     for k, p in PROTOCOLS.items():
         alg = add("Method", p["title"], 3, k, p["method"])
         path = [alg] + [add("Concept", name, 3) for name in p["path"]]
-        eq = add("MathematicalObject", p["equation"], 4, k)
+        arch, mechanism = MECHANISMS[k]
+        eq = add("MathematicalObject", p["equation"], 4, k, mechanism)
+        link(
+            alg,
+            "depends_on",
+            add("Architecture", arch, 3, k, p["method"]),
+            "methods.py",
+        )
         for a, b in zip(path, path[1:]):
             link(a, "study_next", b)
         link(path[-1], "related_to", eq)

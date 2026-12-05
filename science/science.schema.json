@@ -1,0 +1,870 @@
+{
+  "type": "object",
+  "properties": {
+    "version": {
+      "const": 1
+    },
+    "runs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ExperimentRun"
+      }
+    },
+    "jobs": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "protocols": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object"
+      }
+    },
+    "references": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "comparison": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "registry": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/BenchmarkTask"
+          }
+        },
+        "license": {
+          "type": "string"
+        },
+        "pin": {
+          "type": "string"
+        },
+        "canary": {
+          "type": "string"
+        },
+        "source": {
+          "type": "string"
+        },
+        "taxonomy": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "tasks",
+        "license",
+        "pin",
+        "canary",
+        "source",
+        "taxonomy"
+      ],
+      "additionalProperties": false
+    },
+    "graph": {
+      "type": "object",
+      "properties": {
+        "root": {
+          "type": "string"
+        },
+        "nodes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Node"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Edge"
+          }
+        },
+        "paths": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "required": [
+        "root",
+        "nodes",
+        "edges",
+        "paths"
+      ],
+      "additionalProperties": false
+    },
+    "external": {
+      "type": "object",
+      "properties": {
+        "harbor": {
+          "type": "object"
+        },
+        "alchemy": {
+          "type": "object",
+          "properties": {
+            "canary": {
+              "type": "string"
+            },
+            "questions": {
+              "type": "number"
+            },
+            "settings": {
+              "type": "string"
+            },
+            "permuted": {
+              "$ref": "#/$defs/EvaluationRun"
+            },
+            "damaged": {
+              "$ref": "#/$defs/EvaluationRun"
+            },
+            "absent": {
+              "$ref": "#/$defs/EvaluationRun"
+            }
+          },
+          "required": [
+            "canary",
+            "questions",
+            "settings",
+            "permuted",
+            "damaged",
+            "absent"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "harbor",
+        "alchemy"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version",
+    "runs",
+    "jobs",
+    "protocols",
+    "references",
+    "comparison",
+    "registry",
+    "graph",
+    "external"
+  ],
+  "additionalProperties": false,
+  "$defs": {
+    "Kind": {
+      "enum": [
+        "official_result",
+        "independent_reproduction",
+        "local_education",
+        "synthetic_fixture",
+        "imported_result",
+        "statistical_prediction",
+        "unverified_claim"
+      ]
+    },
+    "Node": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "type": {
+          "enum": [
+            "Benchmark",
+            "BenchmarkTask",
+            "ResearchProblem",
+            "ResearchDomain",
+            "ComputationalResource",
+            "Hypothesis",
+            "Method",
+            "Metric",
+            "ExperimentSpec",
+            "ExperimentRun",
+            "Concept",
+            "PaperReference",
+            "ScientificClaim",
+            "Artifact",
+            "OpenProblem",
+            "Constraint",
+            "Dataset",
+            "Evidence",
+            "MathematicalObject",
+            "Architecture"
+          ]
+        },
+        "label": {
+          "type": "string"
+        },
+        "route": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "level",
+        "type",
+        "label",
+        "route",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "Edge": {
+      "type": "array",
+      "minItems": 4,
+      "maxItems": 4,
+      "prefixItems": [
+        {
+          "type": "string"
+        },
+        {
+          "enum": [
+            "contains",
+            "requires",
+            "evaluates",
+            "related_to",
+            "study_next",
+            "inspired_by",
+            "constrained_by",
+            "implements",
+            "measures",
+            "produces",
+            "depends_on",
+            "supports",
+            "challenges",
+            "extends",
+            "contradicts",
+            "approximates",
+            "reproduces",
+            "generalizes"
+          ]
+        },
+        {
+          "type": "string"
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "Measurement": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "unit": {
+          "type": "string"
+        },
+        "value": {
+          "type": "number"
+        },
+        "conditions": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$"
+        },
+        "source": {
+          "type": "string"
+        },
+        "direction": {
+          "enum": [
+            "max",
+            "min",
+            "observe"
+          ]
+        },
+        "n": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "uncertainty": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "unit",
+        "value",
+        "conditions",
+        "source",
+        "direction",
+        "n",
+        "uncertainty"
+      ],
+      "additionalProperties": false
+    },
+    "ResourceUsage": {
+      "type": "object",
+      "properties": {
+        "cpu_s": {
+          "type": "number"
+        },
+        "wall_s": {
+          "type": "number"
+        },
+        "peak_kib": {
+          "type": "number"
+        },
+        "cpu_model": {
+          "type": "string"
+        },
+        "energy_j": {
+          "type": "null"
+        },
+        "services_eur": {
+          "const": 0
+        }
+      },
+      "required": [
+        "cpu_s",
+        "wall_s",
+        "peak_kib",
+        "cpu_model",
+        "energy_j",
+        "services_eur"
+      ],
+      "additionalProperties": false
+    },
+    "AgentExecution": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$"
+        },
+        "time": {
+          "type": "string"
+        },
+        "role": {
+          "type": "string"
+        },
+        "state": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "time",
+        "role",
+        "state",
+        "detail"
+      ],
+      "additionalProperties": false
+    },
+    "VerificationResult": {
+      "type": "object",
+      "properties": {
+        "check": {
+          "type": "string"
+        },
+        "criterion_met": {
+          "type": "boolean"
+        },
+        "finding": {
+          "type": "string"
+        },
+        "replication": {
+          "type": "string"
+        },
+        "replayed": {
+          "const": true
+        },
+        "deterministic_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      },
+      "required": [
+        "check",
+        "criterion_met",
+        "finding",
+        "replication",
+        "replayed",
+        "deterministic_hash"
+      ],
+      "additionalProperties": false
+    },
+    "ExperimentSpec": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$"
+        },
+        "kind": {
+          "const": "local_education"
+        },
+        "protocol": {
+          "type": "object"
+        },
+        "algorithm": {
+          "enum": [
+            "decode",
+            "attention",
+            "place",
+            "grok",
+            "patch",
+            "heat"
+          ]
+        },
+        "budget": {
+          "const": {
+            "cpu_s": 30,
+            "wall_s": 60,
+            "memory_mib": 1024,
+            "artifact_mib": 2,
+            "slots": 1,
+            "authorized_eur": 0
+          }
+        },
+        "code": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "commit": {
+          "type": "string"
+        },
+        "dataset_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "seed": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4294967295
+        },
+        "parameter": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "number"
+          }
+        },
+        "environment": {
+          "type": "object"
+        }
+      },
+      "required": [
+        "version",
+        "id",
+        "kind",
+        "protocol",
+        "algorithm",
+        "budget",
+        "code",
+        "commit",
+        "dataset_sha256",
+        "seed",
+        "parameter",
+        "environment"
+      ],
+      "additionalProperties": false
+    },
+    "ScientificClaim": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z][a-z0-9-]{1,39}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "statement": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Statement",
+          "type": "string"
+        },
+        "type": {
+          "enum": [
+            "mathematical",
+            "empirical",
+            "computational",
+            "comparative",
+            "predictive",
+            "methodological",
+            "causal"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "equation": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Equation",
+          "type": "string"
+        },
+        "requires": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Requires",
+          "type": "string"
+        },
+        "falsifier": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Falsifier",
+          "type": "string"
+        },
+        "review": {
+          "enum": [
+            "manual interpretation",
+            "literal",
+            "inferred"
+          ],
+          "title": "Review",
+          "type": "string"
+        },
+        "parameterOrigin": {
+          "maxLength": 2000,
+          "minLength": 1,
+          "title": "Parameterorigin",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "statement",
+        "type",
+        "equation",
+        "requires",
+        "falsifier",
+        "review",
+        "parameterOrigin"
+      ],
+      "title": "Claim",
+      "type": "object"
+    },
+    "ProvenanceRecord": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "const": 1
+        },
+        "kind": {
+          "$ref": "#/$defs/Kind"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{24}$"
+        },
+        "commit": {
+          "type": "string"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "input": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "model": {
+          "type": "null"
+        },
+        "code_changes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "command": {
+          "type": "string"
+        },
+        "verifier": {
+          "type": "string"
+        },
+        "usage": {
+          "$ref": "#/$defs/ResourceUsage"
+        },
+        "replay": {
+          "$ref": "#/$defs/ResourceUsage"
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$"
+          }
+        },
+        "criticism": {
+          "type": "string"
+        },
+        "revision": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "version",
+        "kind",
+        "id",
+        "commit",
+        "source",
+        "input",
+        "model",
+        "code_changes",
+        "command",
+        "verifier",
+        "usage",
+        "replay",
+        "dependencies",
+        "criticism",
+        "revision"
+      ],
+      "additionalProperties": false
+    },
+    "ExperimentRun": {
+      "type": "object",
+      "properties": {
+        "experiment": {
+          "$ref": "#/$defs/ExperimentSpec"
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Measurement"
+          }
+        },
+        "state": {
+          "type": "object"
+        },
+        "claim": {
+          "$ref": "#/$defs/ScientificClaim"
+        },
+        "verification": {
+          "$ref": "#/$defs/VerificationResult"
+        },
+        "environment": {
+          "type": "object"
+        },
+        "provenance": {
+          "$ref": "#/$defs/ProvenanceRecord"
+        },
+        "log": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/AgentExecution"
+          }
+        },
+        "hashes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          }
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "binary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "experiment",
+        "metrics",
+        "state",
+        "claim",
+        "verification",
+        "environment",
+        "provenance",
+        "log",
+        "hashes",
+        "sha256",
+        "binary"
+      ],
+      "additionalProperties": false
+    },
+    "EvaluationRun": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string"
+        },
+        "scorer": {
+          "type": "string"
+        },
+        "kind": {
+          "const": "synthetic_fixture"
+        },
+        "model": {
+          "type": "null"
+        },
+        "scored_at": {
+          "type": "string"
+        },
+        "replies_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "prompts": {
+          "type": "number"
+        },
+        "missing": {
+          "type": "number"
+        },
+        "invalid": {
+          "type": "number"
+        },
+        "readable": {
+          "type": "number"
+        },
+        "groups": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object"
+          }
+        },
+        "score": {
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "statistical_prediction": {
+          "type": "null"
+        }
+      },
+      "required": [
+        "revision",
+        "scorer",
+        "kind",
+        "model",
+        "scored_at",
+        "replies_sha256",
+        "prompts",
+        "missing",
+        "invalid",
+        "readable",
+        "groups",
+        "score",
+        "statistical_prediction"
+      ],
+      "additionalProperties": false
+    },
+    "BenchmarkTask": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "domain": {
+          "type": "string"
+        },
+        "question": {
+          "type": "string"
+        },
+        "concept": {
+          "type": "string"
+        },
+        "motivation": {
+          "type": "string"
+        },
+        "related": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "hardware": {
+          "type": "string"
+        },
+        "download": {
+          "type": "string"
+        },
+        "resource": {
+          "type": "string"
+        },
+        "environment": {
+          "type": "object"
+        },
+        "minimum_vram_mb": {
+          "type": "null"
+        },
+        "source": {
+          "type": "string"
+        },
+        "blob": {
+          "type": "string"
+        },
+        "agent_s": {
+          "type": "number"
+        },
+        "verifier_s": {
+          "type": "number"
+        },
+        "reward_type": {
+          "type": "string"
+        },
+        "eligible": {
+          "const": false
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "domain",
+        "question",
+        "concept",
+        "motivation",
+        "related",
+        "hardware",
+        "download",
+        "resource",
+        "environment",
+        "minimum_vram_mb",
+        "source",
+        "blob",
+        "agent_s",
+        "verifier_s",
+        "reward_type",
+        "eligible"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

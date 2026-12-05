@@ -12,8 +12,14 @@ from design import ROOT, PROTOCOLS, digest, dump
 from engine import read_bundle, compare, safe_id, MAX_JOBS
 
 
+PINS = json.loads((ROOT / "release-pins.json").read_bytes())
+
+
 def load(name):
-    return json.loads((ROOT / name).read_bytes())
+    data = (ROOT / name).read_bytes()
+    if name in PINS and digest(data) != PINS[name]:
+        raise ValueError("Release asset changed")
+    return json.loads(data)
 
 
 def dataset(runs, jobs):
@@ -42,6 +48,14 @@ def record(path, sha):
 
 
 def from_archive(path):
+    path = Path(path)
+    if path.is_symlink() or path.stat().st_size > 32 * 1024**2:
+        raise ValueError("Unsafe archive")
+    if (
+        path.name == "recordings.zip"
+        and digest(path.read_bytes()) != PINS["recordings.zip"]
+    ):
+        raise ValueError("Unreviewed release archive")
     runs = []
     with zipfile.ZipFile(path) as z, tempfile.TemporaryDirectory() as tmp:
         if (
@@ -53,14 +67,22 @@ def from_archive(path):
         ids = [safe_id(j["id"]) for j in jobs]
         if len(ids) != len(set(ids)) or len(ids) > MAX_JOBS:
             raise ValueError("Duplicate or too many IDs")
+        expected = ["jobs.json"] + [j["id"] + ".zip" for j in jobs if j["sha256"]]
+        if sorted(z.namelist()) != sorted(expected):
+            raise ValueError("Unexpected file")
         for j in jobs:
+            if not set(j["parents"]).issubset(ids):
+                raise ValueError("Unknown parent")
             if not j["sha256"]:
                 continue
             name = j["id"] + ".zip"
             p = Path(tmp) / name
             p.write_bytes(z.read(name))
             b = record(p, j["sha256"])
-            if b["experiment"]["id"] != j["id"]:
+            if (
+                b["experiment"]["id"] != j["id"]
+                or b["provenance"]["dependencies"] != j["parents"]
+            ):
                 raise ValueError("Wrong job identity")
             runs.append(b)
     return dataset(runs, jobs)
