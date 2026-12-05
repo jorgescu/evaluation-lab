@@ -1,0 +1,14 @@
+__pycache__/
+.venv*/
+private/
+runs/
+jobs/
+dist/
+upstream/
+*.jsonl
+*.sqlite*
+.env*
+score.py
+tasks/
+**/solution/
+!educational/residual/solution/

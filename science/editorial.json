@@ -1,0 +1,338 @@
+{
+  "llm-early-exit-criterion": [
+    "ML Systems & Efficiency",
+    "When can an early layer commit to a proposal?",
+    "Early exit",
+    "Avoid redundant computation",
+    "decode"
+  ],
+  "llm-linear-attention": [
+    "Language Models",
+    "Can a fixed-size state retain useful context?",
+    "Kernel factorization",
+    "Bound sequence memory",
+    "attention"
+  ],
+  "llm-hybrid-layer-composition": [
+    "Language Models",
+    "Where should global and recurrent layers alternate?",
+    "Layer composition",
+    "Balance reach and cost",
+    null
+  ],
+  "llm-hp-transfer-beyond-mup": [
+    "Interpretability, Theory & Robustness",
+    "Which settings survive a change of width?",
+    "Scaling rules",
+    "Reduce retuning",
+    null
+  ],
+  "dl-dynamics-grokking-transition": [
+    "Interpretability, Theory & Robustness",
+    "When does memorization give way to transfer?",
+    "Delayed generalization",
+    "Understand training dynamics",
+    "grok"
+  ],
+  "cv-flowmaps-training": [
+    "Generative Models & Vision",
+    "Can a generator learn to sample in few steps?",
+    "Flow maps",
+    "Reduce generation latency",
+    null
+  ],
+  "cv-diffsolver-multistep-update": [
+    "Generative Models & Vision",
+    "How much integration error can sparse time steps avoid?",
+    "Numerical integration",
+    "Preserve sample quality",
+    null
+  ],
+  "fm-probability-path": [
+    "Generative Models & Vision",
+    "How does the interpolation path affect transport?",
+    "Probability paths",
+    "Simplify flow learning",
+    null
+  ],
+  "security-availability-poisoning": [
+    "Interpretability, Theory & Robustness",
+    "How sensitive is learning to corrupted inputs?",
+    "Data integrity",
+    "Understand robustness",
+    null
+  ],
+  "llm-opd-token-signal": [
+    "Language Models",
+    "Can a weaker teacher guide a stronger learner?",
+    "On-policy distillation",
+    "Measure the value of supervision",
+    null
+  ],
+  "ai4bio-conformational-ensemble-train": [
+    "AI for Science",
+    "How well does a distribution represent structural variation?",
+    "Ensembles",
+    "Quantify diversity",
+    null
+  ],
+  "ai4bio-cell-representation-objective": [
+    "AI for Science",
+    "Can a representation separate batch effects from variation?",
+    "Domain shift",
+    "Assess comparability",
+    null
+  ],
+  "llm-conditional-memory-design": [
+    "Language Models",
+    "When is a lookup table useful alongside learned context?",
+    "Conditional memory",
+    "Allocate capacity",
+    null
+  ],
+  "llm-activation-readout-lens": [
+    "Interpretability, Theory & Robustness",
+    "What can intermediate features reveal about predictions?",
+    "Representation readout",
+    "Test interpretability",
+    "patch"
+  ],
+  "ai4bio-genome-coverage-objective": [
+    "AI for Science",
+    "How well do estimates generalize across observations?",
+    "Coverage",
+    "Measure predictive uncertainty",
+    null
+  ],
+  "moe-repetition-regularizer": [
+    "Language Models",
+    "How does repeated exposure affect expert specialization?",
+    "Mixture of experts",
+    "Understand data efficiency",
+    null
+  ],
+  "chip-macro-placement-search": [
+    "AI for Engineering",
+    "Which search policies lower layout cost within constraints?",
+    "Physical design",
+    "Reduce routing demand",
+    "place"
+  ],
+  "spec-drafter-block-head": [
+    "ML Systems & Efficiency",
+    "How many proposals survive target verification?",
+    "Autoregressive inference",
+    "Amortize verification",
+    "decode"
+  ],
+  "robot-codegen-replan-policy": [
+    "Robotics & Reinforcement Learning",
+    "When should a generated plan change?",
+    "Closed-loop planning",
+    "Handle unexpected state",
+    null
+  ],
+  "robo-humanoid-sim2real-algo": [
+    "Robotics & Reinforcement Learning",
+    "How stable is a policy across simulators?",
+    "Transfer",
+    "Understand simulation bias",
+    null
+  ],
+  "marl-ctde-policy-learning": [
+    "Robotics & Reinforcement Learning",
+    "Can joint training help agents act independently?",
+    "Credit assignment",
+    "Coordinate decentralized policies",
+    null
+  ],
+  "rl-offline-manipulation": [
+    "Robotics & Reinforcement Learning",
+    "How far can logged behavior support new decisions?",
+    "Offline reinforcement learning",
+    "Assess distribution shift",
+    null
+  ],
+  "cv-3dgs-densification": [
+    "Generative Models & Vision",
+    "Where should a scene gain representational detail?",
+    "Spatial refinement",
+    "Use a finite primitive budget",
+    null
+  ],
+  "pde-design-solver": [
+    "AI for Engineering",
+    "How well can a learned map transfer across geometries?",
+    "Functional approximation",
+    "Approximate costly field solves",
+    "heat"
+  ],
+  "jepa-planning": [
+    "Robotics & Reinforcement Learning",
+    "Can planning succeed in a compressed state space?",
+    "Latent dynamics",
+    "Reduce search cost",
+    null
+  ],
+  "vla-smolvla-realtime-chunking": [
+    "Robotics & Reinforcement Learning",
+    "How does action batching interact with delay?",
+    "Latency",
+    "Maintain continuity",
+    null
+  ],
+  "llm-rl-mismatch-correction": [
+    "Language Models",
+    "What happens when sampling and training policies diverge?",
+    "Importance weighting",
+    "Stabilize policy updates",
+    null
+  ],
+  "vla-minivla-action-tokenization": [
+    "Robotics & Reinforcement Learning",
+    "What resolution should discrete actions retain?",
+    "Quantization",
+    "Trade fidelity for sequence length",
+    null
+  ],
+  "llm-moe-optimizer-design": [
+    "Language Models",
+    "Which update rules suit sparse expert training?",
+    "Optimization",
+    "Handle intermittent gradients",
+    null
+  ],
+  "cv-video-ar-distill-init": [
+    "Generative Models & Vision",
+    "Can sequential generation preserve motion over time?",
+    "Video distillation",
+    "Maintain temporal coherence",
+    null
+  ],
+  "robo-sampling-mpc-planner": [
+    "Robotics & Reinforcement Learning",
+    "Which candidate trajectories deserve simulation?",
+    "Model predictive control",
+    "Use finite planning time",
+    null
+  ],
+  "llm-pretrain-recurrent-depth": [
+    "Language Models",
+    "Can repeated layers replace independent depth?",
+    "Recurrence",
+    "Share parameters",
+    null
+  ],
+  "robo-flow-policy-online-rl": [
+    "Robotics & Reinforcement Learning",
+    "How stable are updates to a continuous action policy?",
+    "Flow policies",
+    "Improve online control",
+    null
+  ],
+  "ai4bio-dna-tokenization": [
+    "AI for Science",
+    "How does segmentation affect representation quality?",
+    "Sequence compression",
+    "Measure token efficiency",
+    null
+  ],
+  "ai4fin-lob-message-generation": [
+    "AI for Engineering",
+    "Can a simulator reproduce patterns in event streams?",
+    "Temporal statistics",
+    "Test distribution fidelity",
+    null
+  ],
+  "llm-mopd-teacher-routing": [
+    "Language Models",
+    "Which teacher is informative at a given step?",
+    "Teacher routing",
+    "Combine specialized feedback",
+    null
+  ],
+  "llm-prune-oneshot-criterion": [
+    "ML Systems & Efficiency",
+    "What survives a structured reduction in weights?",
+    "Structured sparsity",
+    "Lower inference cost",
+    null
+  ],
+  "ai4sci-climate-emulation": [
+    "AI for Science",
+    "How does error accumulate in a physical emulator?",
+    "Dynamical systems",
+    "Assess long-horizon fidelity",
+    null
+  ],
+  "llm-model-merge-lineage": [
+    "Language Models",
+    "Can specialist parameters be combined without losing skills?",
+    "Parameter fusion",
+    "Limit interference",
+    null
+  ],
+  "rl-gcrl-value-learning": [
+    "Robotics & Reinforcement Learning",
+    "How well can past trajectories estimate goal reachability?",
+    "Value functions",
+    "Reuse logged experience",
+    null
+  ],
+  "mlsys-delta-prefill-decomposition": [
+    "ML Systems & Efficiency",
+    "How efficiently can a recurrent update be parallelized?",
+    "Parallel scan",
+    "Reduce prefill cost",
+    null
+  ],
+  "llm-pretrain-reuse-compute-limited": [
+    "Language Models",
+    "When can layers reuse earlier computations?",
+    "Information flow",
+    "Spend a fixed compute budget",
+    null
+  ],
+  "rl-prior-data-exploration": [
+    "Robotics & Reinforcement Learning",
+    "Can past observations guide exploration?",
+    "State coverage",
+    "Reduce redundant trials",
+    null
+  ],
+  "cv-video-sparse-attention": [
+    "ML Systems & Efficiency",
+    "Where can video attention omit interactions?",
+    "Sparse attention",
+    "Lower sequence cost",
+    null
+  ],
+  "llm-mechanistic-explanation": [
+    "Interpretability, Theory & Robustness",
+    "Which internal changes alter a model decision?",
+    "Causal intervention",
+    "Separate association from intervention",
+    "patch"
+  ],
+  "llm-ptq-reasoning": [
+    "ML Systems & Efficiency",
+    "Which precision losses change reasoning quality?",
+    "Rounding error",
+    "Reduce model storage",
+    null
+  ],
+  "ai4bio-protein-inverse-folding": [
+    "AI for Science",
+    "How general are evaluations across structural contexts?",
+    "Generalization",
+    "Inspect evaluation scope",
+    null
+  ],
+  "robo-humanoid-motion-tracking": [
+    "Robotics & Reinforcement Learning",
+    "How accurately does a controller follow motion over time?",
+    "Tracking error",
+    "Measure stability",
+    null
+  ]
+}

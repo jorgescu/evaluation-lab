@@ -1,0 +1,35 @@
+schema_version = "1.3"
+artifacts = ["/app/mass.json"]
+
+[task]
+name = "inspectable/residual"
+description = "Compute a correction law for a rejected proposal."
+authors = [{name = "Jorge"}]
+keywords = ["sampling"]
+
+[metadata]
+difficulty = "easy"
+category = "mathematics"
+
+[agent]
+timeout_sec = 30
+
+[verifier]
+timeout_sec = 30
+environment_mode = "separate"
+
+[verifier.environment]
+network_mode = "no-network"
+build_timeout_sec = 150
+cpus = 1
+memory_mb = 512
+storage_mb = 2048
+gpus = 0
+
+[environment]
+network_mode = "no-network"
+build_timeout_sec = 150
+cpus = 1
+memory_mb = 512
+storage_mb = 2048
+gpus = 0
