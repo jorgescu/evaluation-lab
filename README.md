@@ -67,3 +67,8 @@ Grouped and temporal splits preserve the evaluation boundary. [Verification comm
 ## Public snapshot provenance
 
 This source snapshot is based on archived development revision `e7670b1d11688141ff809ac51c4a5312b515c0b5`. The archived revision and historical tags cited above may not be reachable from the new public repository. Historical test and benchmark figures describe the recorded environment; hosted CI must be checked independently. No outbound open-source license has been assigned.
+
+
+## Inspectable Science
+
+[Research Lab, ML Frontier Atlas and Discovery Engine](science/README.md) share six bounded CPU experiments, a navigable research graph and a replayable SQLite execution ledger. The modules run independently of the calibration study above.

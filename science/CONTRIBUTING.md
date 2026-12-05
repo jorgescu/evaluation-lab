@@ -1,0 +1,3 @@
+# Contributing
+
+Propose a falsifiable criterion, failure mode, controls and finite budget. Add a closed protocol, an original method, independent invariants and a view. Version any change affecting recorded code or inputs. Commit the scientific sources before measuring. Archive the old recordings against their original revision. Review all seeds and inspect adverse findings. Update the exchange schema, tests, documentation, checked evidence and portfolio digests together. Run the checks in docs/REPRODUCIBILITY.md. No benchmark data, raw responses, credentials or case-level scoring information in commits.
