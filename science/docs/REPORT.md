@@ -38,3 +38,9 @@ Both workers together reported 6.228093 CPU seconds. Maximum observed per-worker
 | Not implemented | Official launch, unrestricted hypothesis execution, autonomous researchers, independent scientific replication and energy metering |
 
 Next scientific priorities are unordered-pair splits, calibration under repeated independent data draws, learned maps on unseen grid resolutions and equal-compute placement comparisons.
+
+## Interface inspection and source release
+
+[Desktop capture](images/research-1330.webp) · [Mobile capture](images/research-390.webp). Both images show the actual standalone HTML and the recorded first shifted heat field. The initial local Chrome wrapper lacked its binary. An offline-cached Chromium 158.0.8127.0 subsequently ran the full browser suite locally. Separate axe-core 4.14.1 checks exercised the three instruments and the controls page at 320, 390, 820 and 1440 px. A keyboard focus defect on horizontally scrollable tables was fixed and all 16 checks passed for the selected WCAG tags. Automated checks have incomplete contrast coverage and do not replace manual assistive-technology testing.
+
+The new modules and baseline compatibility changes were merged in [Evaluation Lab PR 8](https://github.com/jorgescu/evaluation-lab/pull/8). The public portfolio integration is tracked by [portfolio PR 3](https://github.com/jorgescu/jorgescu.github.io/pull/3). The portfolio preserves the essay and its original placement and installs only four pinned public files. The Python backend is never published there.
