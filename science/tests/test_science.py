@@ -8,7 +8,7 @@ import math
 import hashlib
 import sys
 from unittest.mock import patch
-import jsonschema
+import importlib.util
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -130,7 +130,12 @@ class Release(unittest.TestCase):
         cls.data = from_archive(ROOT / "recordings.zip")
         cls.runs = cls.data["runs"]
 
+    @unittest.skipUnless(
+        importlib.util.find_spec("jsonschema"), "Install optional schema checker"
+    )
     def test_schema(self):
+        import jsonschema
+
         jsonschema.validate(json.loads(de.dump(self.data)), load("science.schema.json"))
 
     def test_graph(self):
