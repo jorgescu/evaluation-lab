@@ -1,0 +1,55 @@
+{
+  "version": "0.25.0",
+  "image": "python@sha256:44cf1793efa7c7a476bb0f2cff81443f4a072c90c1cb127e2924933daa3e8c64",
+  "trials": [
+    {
+      "agent": "oracle",
+      "reward": 1,
+      "trace": {
+        "environment_setup": [
+          "2026-12-05T08:01:45.754232Z",
+          "2026-12-05T08:01:52.802366Z"
+        ],
+        "agent_execution": [
+          "2026-12-05T08:01:52.802577Z",
+          "2026-12-05T08:01:53.252220Z"
+        ],
+        "verifier": [
+          "2026-12-05T08:02:04.102706Z",
+          "2026-12-05T08:02:20.135149Z"
+        ]
+      },
+      "mode": "separate",
+      "task_checksum": "67e00a81e344d05b1e3ab1954a5fad3f43a34ab9f21c002f8740d1c1c21662ee",
+      "result_sha256": "8896709ae2b11ebdbebb5d869fbc4d8648e4b09507ae2028ae920c677b3a88cd",
+      "artifact_sha256": [
+        "e5f01d4f33206e58dca91ac3032cca1ef8095ee8d934108159799d4fe40b15ed"
+      ]
+    },
+    {
+      "agent": "nop",
+      "reward": 0,
+      "trace": {
+        "environment_setup": [
+          "2026-12-05T08:02:20.152906Z",
+          "2026-12-05T08:02:24.243597Z"
+        ],
+        "agent_execution": [
+          "2026-12-05T08:02:24.243764Z",
+          "2026-12-05T08:02:24.244143Z"
+        ],
+        "verifier": [
+          "2026-12-05T08:02:35.073050Z",
+          "2026-12-05T08:02:50.527580Z"
+        ]
+      },
+      "mode": "separate",
+      "task_checksum": "67e00a81e344d05b1e3ab1954a5fad3f43a34ab9f21c002f8740d1c1c21662ee",
+      "result_sha256": "3f85548bad1a17e977e5741be9995d9f9cf91fe4dd2b2606ea30851b1da359d5",
+      "artifact_sha256": [
+        "3d8c80ccb9f8faa8383bc7e931e155f69de0ed7762fa74c3815be0b7393d2b61"
+      ]
+    }
+  ],
+  "ci": "https://github.com/jorgescu/evaluation-lab/actions/runs/47496917220"
+}
