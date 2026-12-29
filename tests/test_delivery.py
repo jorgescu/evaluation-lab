@@ -1,5 +1,7 @@
+import importlib.util
 import json
 from hashlib import sha256
+from pathlib import Path
 import numpy as np
 import pytest
 from eval_lab.contracts import Scenario, canonical
@@ -46,3 +48,25 @@ def test_small_end_to_end_and_write_once(tmp_path):
     with pytest.raises(OSError):
         write_run(tmp_path, c)
     assert (first / "model-card.md").read_text() == "Edited after release"
+
+
+def test_cost_matrix_end_to_end(tmp_path):
+    c = Scenario(1, "cost-run", 35, 20, 21, 7, 10, -3.0, 20, fp_cost=2.0, fn_cost=6.0)
+    target = write_run(tmp_path, c)
+    report = json.loads((target / "report.json").read_bytes())
+    assert report["design"]["fp_cost"] == 2.0 and report["design"]["fn_cost"] == 6.0
+    assert "FP=2 and FN=6" in (target / "model-card.md").read_text()
+    checked = 0
+    for arm in report["arms"].values():
+        for cohort in arm["cohorts"].values():
+            for entry in cohort.values():
+                for counts in entry["curve"]:
+                    assert counts["cost"] == 2.0 * counts["fp"] + 6.0 * counts["fn"]
+                    checked += 1
+    assert checked == 3 * 2 * 3 * 101
+    spec = importlib.util.spec_from_file_location(
+        "verify_experiment", Path(__file__).resolve().parents[1] / "scripts" / "verify_experiment.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.verify(target)["scenario"] == "cost-run"

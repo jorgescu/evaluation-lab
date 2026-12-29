@@ -52,16 +52,29 @@ class Scorer:
         }
 
 
-def decision(y: Array, p: Array, t: float) -> dict[str, int]:
+def decision(
+    y: Array, p: Array, t: float, fp_cost: float = 1.0, fn_cost: float = 4.0
+) -> dict[str, int | float]:
     validate(y, p)
     if not np.isfinite(t) or not 0 <= t <= 1:
         raise ValueError("Threshold outside [0,1]")
+    if any(
+        type(cost) not in (int, float) or not 0.1 <= cost <= 100
+        for cost in (fp_cost, fn_cost)
+    ):
+        raise ValueError("Costs must be finite numbers in [0.1, 100]")
     hit = p >= t
     tp = int(np.sum(hit & (y == 1)))
     fp = int(np.sum(hit & (y == 0)))
     fn = int(y.sum()) - tp
     tn = len(y) - tp - fp - fn
-    return {"tp": tp, "fp": fp, "fn": fn, "tn": tn, "cost": fp + 4 * fn}
+    return {
+        "tp": tp,
+        "fp": fp,
+        "fn": fn,
+        "tn": tn,
+        "cost": fp_cost * fp + fn_cost * fn,
+    }
 
 
 def interval(values: list[float], n: int) -> list[float] | None:
@@ -70,7 +83,15 @@ def interval(values: list[float], n: int) -> list[float] | None:
     return [float(v) for v in np.quantile(values, [0.025, 0.975])]
 
 
-def summarize(y: Array, p: Array, units: Array, seed: int, reps: int) -> Json:
+def summarize(
+    y: Array,
+    p: Array,
+    units: Array,
+    seed: int,
+    reps: int,
+    fp_cost: float = 1.0,
+    fn_cost: float = 4.0,
+) -> Json:
     scorer = Scorer(y, p)
     if units.shape != y.shape or reps < 20:
         raise ValueError("Invalid bootstrap design")
@@ -126,7 +147,9 @@ def summarize(y: Array, p: Array, units: Array, seed: int, reps: int) -> Json:
             for k, v in observed.items()
         },
         "bins": bins,
-        "curve": [decision(y, p, k / 100) for k in range(101)],
+        "curve": [
+            decision(y, p, k / 100, fp_cost, fn_cost) for k in range(101)
+        ],
         "warnings": cautions,
         "positives": int(y.sum()),
         "n": len(y),
