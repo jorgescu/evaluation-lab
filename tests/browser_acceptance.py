@@ -3,6 +3,7 @@
 import argparse
 from datetime import datetime, timezone
 import json
+from math import isclose
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
@@ -17,7 +18,10 @@ def verify(page, url, folder):
     page.set_viewport_size({"width": 1440, "height": 1080})
     page.goto(url)
     expect(page.locator("h1")).to_have_text("Split comparison")
-    expect(page.locator("#datasetSize")).to_contain_text("4,800 rows")
+    rows = report["dataset"]["rows"]
+    expect(page.locator("#datasetSize")).to_contain_text(f"{rows:,} rows")
+    fp_cost = report["design"]["fp_cost"]
+    fn_cost = report["design"]["fn_cost"]
     cases = threshold_checks = 0
     for cohort in ["test", "audit"]:
         page.locator("#cohort").select_option(cohort)
@@ -61,19 +65,49 @@ def verify(page, url, folder):
                         fp = sum(y == 0 and h for y, h in pairs)
                         fn = sum(y == 1 and not h for y, h in pairs)
                         tn = len(pairs) - tp - fp - fn
-                        assert [int(r[col]) for r in table[:5]] == [
-                            tp,
-                            fp,
-                            fn,
-                            tn,
-                            fp + 4 * fn,
-                        ]
-                        assert (
-                            abs(float(table[5][col]) - 100 * (fp + 4 * fn) / len(pairs))
-                            <= 0.005001
-                        )
+                        assert [int(r[col]) for r in table[:4]] == [tp, fp, fn, tn]
+                        cost = fp_cost * fp + fn_cost * fn
+                        assert isclose(float(table[4][col]), cost, rel_tol=1e-12)
+                        assert abs(float(table[5][col]) - 100 * cost / len(pairs)) <= 0.005001
                         threshold_checks += 1
                 cases += 1
+    for control in ["fpCost", "fnCost"]:
+        field = page.locator("#" + control)
+        assert field.evaluate("e => e.validity.valid")
+        old_cost = field.input_value()
+        for value in ["", "0", "0.01", "101"]:
+            field.fill(value)
+            expect(field).to_have_attribute("aria-invalid", "true")
+            expect(page.locator("#costError")).to_be_visible()
+            expect(page.locator("#counts tr")).to_have_count(0)
+            expect(page.locator("#costPlot svg")).to_have_count(0)
+        for value in ["0.1", "2.5", "100", old_cost]:
+            field.fill(value)
+            expect(field).to_have_attribute("aria-invalid", "false")
+            expect(page.locator("#costError")).to_be_hidden()
+            expect(page.locator("#counts tr")).to_have_count(6)
+            expect(page.locator("#costPlot svg")).to_have_count(1)
+    # Configurable cost matrix: UI recomputes totals from the stored outcome counts
+    page.locator("#cohort").select_option("audit")
+    page.locator("#armA").select_option("random")
+    page.locator("#armB").select_option("temporal")
+    page.locator("#variant").select_option("raw")
+    page.locator("#fpCost").fill("2.5")
+    page.locator("#fnCost").fill("0.5")
+    page.locator("#threshold").fill("37")
+    expect(page.locator("#costRatio")).to_have_text(
+        "False alarm ×2.5 · Missed event ×0.5"
+    )
+    table = page.locator("#counts tr").evaluate_all(
+        "(rows)=>rows.map(r=>Array.from(r.cells).slice(1).map(c=>c.textContent))"
+    )
+    d = predictions["random"]["audit"]
+    pairs = list(zip(d["y"], [p >= 0.37 for p in d["raw"]], strict=True))
+    fp = sum(y == 0 and h for y, h in pairs)
+    fn = sum(y == 1 and not h for y, h in pairs)
+    cost = 2.5 * fp + 0.5 * fn
+    assert abs(float(table[4][0]) - cost) < 1e-9
+    assert abs(float(table[5][0]) - 100 * cost / len(pairs)) <= 0.005001
     page.locator("#policy").click()
     expect(page.locator("#thresholdValue")).to_have_text("0.20")
     with page.expect_download() as downloaded:

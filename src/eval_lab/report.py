@@ -46,7 +46,9 @@ def run_arm(p: Panel, s: Split, c: Scenario) -> tuple[Json, Json]:
             "calibrated": calibrator.predict(raw),
         }
         cohort[role] = {
-            k: summarize(p.y[ids], v, p.unit[ids], c.seed + 41, c.bootstrap)
+            k: summarize(
+                p.y[ids], v, p.unit[ids], c.seed + 41, c.bootstrap, c.fp_cost, c.fn_cost
+            )
             for k, v in scores.items()
         }
         predictions[role] = {
@@ -97,8 +99,8 @@ def run(c: Scenario) -> tuple[Json, Json, Json]:
             "provenance": "Generator v1; fictional machine telemetry.",
         },
         "design": {
-            "fp_cost": 1,
-            "fn_cost": 4,
+            "fp_cost": c.fp_cost,
+            "fn_cost": c.fn_cost,
             "threshold": 0.20,
             "interval": "95% device-cluster percentile bootstrap, conditional on fitted model and calendar window",
             "bootstrap_seed": c.seed + 41,
@@ -125,7 +127,9 @@ The generator draws a persistent device effect, a seasonal cycle, noisy temperat
     lines = [
         "# Model card · " + c["name"],
         "",
-        "Forecast weekly binary service events in a generated environment. Compare a training-prevalence baseline and fixed logistic regression with median imputation, standardization and one-hot unit identity. New units receive the all-zero identity vector. A regularized monotone sigmoid is fitted on separate calibration rows. The predeclared operating point is 0.20 under costs FP=1 and FN=4. The slider explores costs after evaluation.",
+        "Forecast weekly binary service events in a generated environment. Compare a training-prevalence baseline and fixed logistic regression with median imputation, standardization and one-hot unit identity. New units receive the all-zero identity vector. A regularized monotone sigmoid is fitted on separate calibration rows. The predeclared operating point is 0.20 under costs FP={:g} and FN={:g}. The slider and cost inputs explore other operating points after evaluation.".format(
+            c["fp_cost"], c["fn_cost"]
+        ),
         "",
         "| Protocol | Internal positives / n | Raw AP | Calibrated Brier | Forward audit Brier |",
         "| --- | ---: | ---: | ---: | ---: |",

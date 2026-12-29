@@ -32,6 +32,11 @@ def verify(root):
     for key, digest in manifest["files"].items():
         assert sha256((root / key).read_bytes()).hexdigest() == digest
     common = predictions["temporal"]["audit"]
+    fp_cost = report["design"]["fp_cost"]
+    fn_cost = report["design"]["fn_cost"]
+    assert report["design"] == manifest["design"]
+    assert fp_cost == manifest["config"].get("fp_cost", 1)
+    assert fn_cost == manifest["config"].get("fn_cost", 4)
     metrics_checked = thresholds_checked = bins_checked = 0
     for name, arm in report["arms"].items():
         ledger = members[name]
@@ -93,7 +98,9 @@ def verify(root):
                             ~hit & (y == 0),
                         )
                     )
-                    assert counts == dict(tp=tp, fp=fp, fn=fn, tn=tn, cost=fp + 4 * fn)
+                    assert counts == dict(
+                        tp=tp, fp=fp, fn=fn, tn=tn, cost=fp_cost * fp + fn_cost * fn
+                    )
                     thresholds_checked += 1
                 for index, bucket in enumerate(summary["bins"]):
                     mask = (scores >= bucket["lower"]) & (

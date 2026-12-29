@@ -40,6 +40,11 @@ class Scenario:
     shift_week: int
     event_intercept: float
     bootstrap: int
+    fp_cost: float = 1.0
+    fn_cost: float = 4.0
+
+    # Optional config keys; older schema-1 files keep the declared default costs.
+    OPTIONAL_KEYS = frozenset({"fp_cost", "fn_cost"})
 
     def __post_init__(self) -> None:
         for key in (
@@ -73,6 +78,10 @@ class Scenario:
             or not -8 <= self.event_intercept <= 0
         ):
             raise ValueError("Invalid event intercept")
+        for key in ("fp_cost", "fn_cost"):
+            value = getattr(self, key)
+            if type(value) not in (int, float) or not 0.1 <= value <= 100:
+                raise ValueError(f"{key} must be a finite cost in [0.1, 100]")
 
     @classmethod
     def load(cls, path: Path) -> Scenario:
@@ -83,7 +92,12 @@ class Scenario:
         if not isinstance(tree, yaml.MappingNode):
             raise ValueError("Expected a mapping")
         keys = [str(k.value) for k, _ in tree.value]
-        if len(set(keys)) != len(keys) or set(keys) != {f.name for f in fields(cls)}:
+        names = {f.name for f in fields(cls)}
+        required = names - cls.OPTIONAL_KEYS
+        if (
+            len(set(keys)) != len(keys)
+            or not required <= set(keys) <= names
+        ):
             raise ValueError("Missing, duplicate or unrecognized config field")
         return cls(**yaml.safe_load(raw))
 

@@ -138,6 +138,16 @@
           "type": "integer",
           "minimum": 20,
           "maximum": 500
+        },
+        "fp_cost": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
+        },
+        "fn_cost": {
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
         }
       },
       "required": [
@@ -228,10 +238,14 @@
           "const": 8
         },
         "fp_cost": {
-          "const": 1
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
         },
         "fn_cost": {
-          "const": 4
+          "type": "number",
+          "minimum": 0.1,
+          "maximum": 100
         },
         "label_horizon_days": {
           "const": 7

@@ -9,6 +9,11 @@ const ns="http://www.w3.org/2000/svg", colors=["#3949a4","#ae451f"];
 const svg=(name,attrs,t="")=>{let n=document.createElementNS(ns,name);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,v);n.textContent=t;return n;};
 const fmt=v=>v==null?"—":v.toFixed(3);
 const bounds=v=>v?fmt(v[0])+"–"+fmt(v[1]):"Unavailable";
+function readCost(id){
+ const input=by(id),valid=input.validity.valid;
+ input.setAttribute("aria-invalid",String(!valid));
+ return valid?input.valueAsNumber:null;
+}
 function row(tbody,values){const tr=el("tr");for(const v of values)tr.append(el("td",String(v)));tbody.append(tr);}
 function buildArm(i){
  const side=i?"B":"A",p=el("article","","arm "+side.toLowerCase()),head=el("div","","armHead"),label=el("label");
@@ -54,11 +59,25 @@ function drawArm(side,i){
  put("fit"+side,e.positives+" events in "+e.n+" rows. "+windows+". Calibrator: "+a.fit.sigmoid.status+". "+e.warnings.join(" "));reliability(side,i,e);
 }
 function costPanel(){
- const t=Number(by("threshold").value);put("thresholdValue",(t/100).toFixed(2));const sides=["A","B"].map(series);
+ const t=Number(by("threshold").value);put("thresholdValue",(t/100).toFixed(2));
+ const fc=readCost("fpCost"),mc=readCost("fnCost");
+ const invalid=fc===null||mc===null;
+ by("costError").hidden=!invalid;
+ by("decTable").hidden=invalid;
+ if(invalid){
+  put("costError","Enter both costs between 0.1 and 100 to compare decisions.");
+  put("costRatio","Costs unavailable");
+  by("counts").replaceChildren();
+  by("costPlot").replaceChildren();
+  return;
+ }
+ put("costError","");
+ put("costRatio","False alarm ×"+fc+" · Missed event ×"+mc);
+ const sides=["A","B"].map(series),totals=sides.map(({e})=>e.curve.map(v=>fc*v.fp+mc*v.fn));
  put("nameA","A · "+options[sides[0].key]);put("nameB","B · "+options[sides[1].key]);by("counts").replaceChildren();
- for(const [k,label] of [["tp","True positives"],["fp","False positives"],["fn","False negatives"],["tn","True negatives"],["cost","Total cost"],["per","Cost / 100 rows"]])row(by("counts"),[label,...sides.map(({e})=>k==="per"?(100*e.curve[t].cost/e.n).toFixed(2):e.curve[t][k])]);
+ for(const [k,label] of [["tp","True positives"],["fp","False positives"],["fn","False negatives"],["tn","True negatives"],["cost","Total cost"],["per","Cost / 100 rows"]])row(by("counts"),[label,...sides.map(({e},i)=>k==="per"?(100*totals[i][t]/e.n).toFixed(2):k==="cost"?Number(totals[i][t].toPrecision(14)):e.curve[t][k])]);
  const chart=svg("svg",{viewBox:"0 0 415 105",class:"costSvg",role:"img","aria-label":"Cost per 100 observations across all thresholds; selected threshold "+t/100});
- const vals=sides.map(({e})=>e.curve.map(v=>100*v.cost/e.n)),top=Math.max(1,...vals.flat());
+ const vals=totals.map((v,i)=>v.map(c=>100*c/sides[i].e.n)),top=Math.max(1,...vals.flat());
  const X=k=>36+365*k/100,Y=v=>80-59*v/top;
  for(const value of [0,top])chart.append(svg("line",{x1:36,x2:401,y1:Y(value),y2:Y(value),stroke:"#cdd4df"}),svg("text",{x:32,y:Y(value)+4,"text-anchor":"end","font-size":10,fill:"#546077"},value.toFixed(0)));
  chart.append(svg("text",{x:36,y:12,"font-size":11,fill:"#546077"},"Cost per 100"),svg("text",{x:36,y:100,"font-size":11,fill:"#546077"},"0.00"),svg("text",{x:401,y:100,"text-anchor":"end","font-size":11,fill:"#546077"},"1.00"));
@@ -73,7 +92,7 @@ function draw(){
 }
 buildArm(0);buildArm(1);const c=report.scenario,d=report.dataset;
 put("datasetSize",d.rows.toLocaleString("en-US")+" rows · "+d.units+" units · "+c.weeks+" weeks");put("footerSeed",c.name+" · seed "+c.seed);
-put("costRatio","False alarm ×1 · Missed event ×4");put("protocolText","Seed "+c.seed+". "+d.positives+" positive service events and "+d.missing_temperature+" missing temperature values. Sensor association changes in week "+c.shift_week+" (counting from zero). The final "+c.audit_weeks+" weeks are reserved for the common forward audit.");
+put("costRatio","");by("fpCost").value=report.design.fp_cost;by("fnCost").value=report.design.fn_cost;put("protocolText","Seed "+c.seed+". "+d.positives+" positive service events and "+d.missing_temperature+" missing temperature values. Sensor association changes in week "+c.shift_week+" (counting from zero). The final "+c.audit_weeks+" weeks are reserved for the common forward audit.");
 put("intervalNote","Intervals use "+c.bootstrap+" device-cluster bootstrap draws with fixed fitted predictions. They describe resampling variability within this synthetic calendar window. A bin without observations has no estimated event rate.");
-put("hash","Dataset SHA-256 · "+d.sha256);by("cohort").onchange=draw;by("variant").onchange=draw;by("threshold").oninput=costPanel;by("policy").onclick=()=>{by("threshold").value="20";costPanel();};
+put("hash","Dataset SHA-256 · "+d.sha256);by("cohort").onchange=draw;by("variant").onchange=draw;by("threshold").oninput=costPanel;by("fpCost").oninput=costPanel;by("fnCost").oninput=costPanel;by("policy").onclick=()=>{by("threshold").value="20";costPanel();};
 by("download").onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)],{type:"application/json"})),a=document.createElement("a");a.href=u;a.download=c.name+"-report.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);};draw();

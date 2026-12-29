@@ -161,6 +161,42 @@ def test_invalid_threshold(bad):
         decision(np.array([1]), np.array([0.6]), bad)
 
 
+def test_configurable_cost_matrix():
+    y = np.array([0, 1, 0, 1])
+    p = np.array([0.1, 0.4, 0.4, 0.8])
+    assert decision(y, p, 0.4, fp_cost=2, fn_cost=0.5) == {
+        "tp": 2,
+        "fp": 1,
+        "fn": 0,
+        "tn": 1,
+        "cost": 2,
+    }
+    assert decision(y, p, 1, fp_cost=2, fn_cost=0.5)["cost"] == 1.0
+    for bad in (0, -1, 101, float("nan"), True, "2"):
+        with pytest.raises(ValueError):
+            decision(y, p, 0.5, fp_cost=bad)
+        with pytest.raises(ValueError):
+            decision(y, p, 0.5, fn_cost=bad)
+    drawn = summarize(y, p, np.arange(4), 7, 20, fp_cost=3, fn_cost=1)
+    assert all(
+        counts["cost"] == 3 * counts["fp"] + 1 * counts["fn"]
+        for counts in drawn["curve"]
+    )
+
+
+def test_scenario_cost_keys(scenario, tmp_path):
+    assert scenario.fp_cost == 1.0 and scenario.fn_cost == 4.0
+    base = Path("configs/leakage-demo.yaml").read_text()
+    f = tmp_path / "costs.yaml"
+    f.write_text(base + "fp_cost: 2.5\nfn_cost: 7\n")
+    loaded = Scenario.load(f)
+    assert loaded.fp_cost == 2.5 and loaded.fn_cost == 7
+    for bad in ("fp_cost: 0\n", "fp_cost: 0.01\n", "fn_cost: 101\n", "fp_cost: abc\n", "fp_cost: true\n"):
+        f.write_text(base + bad)
+        with pytest.raises(ValueError):
+            Scenario.load(f)
+
+
 @pytest.mark.parametrize("kind", [0, 1])
 def test_single_class_and_empty_bins(kind):
     y = np.full(7, kind)
